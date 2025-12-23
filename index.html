@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Egypt Quiz Fun</title>
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root { --main: #2a9d8f; --orange: #f4a261; --bg: #fdf5e6; --red: #e63946; --dark: #2c3e50; }
+        * { box-sizing: border-box; }
+        body { background: var(--bg); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; font-family: 'Segoe UI', sans-serif; }
+        
+        .page { width: 95%; max-width: 800px; background: white; border-radius: 40px; padding: 40px 20px; box-shadow: 0 15px 40px rgba(0,0,0,0.1); text-align: center; display: none; }
+        .active { display: block; animation: fadeIn 0.4s; }
+
+        .logo-main { width: 130px; margin-bottom: 10px; }
+        .points-display { background: #fff3e0; color: #e67e22; padding: 10px 20px; border-radius: 20px; font-weight: bold; font-size: 20px; display: inline-block; margin: 10px 0; border: 2px solid #f4a261; }
+        
+        .btn { padding: 15px; border: none; border-radius: 15px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.3s; color: white; margin: 8px; }
+        .btn-full { width: 85%; }
+        .options-container { display: flex; justify-content: center; gap: 15px; margin: 20px 0; flex-wrap: wrap; }
+        .opt-btn { background: var(--main); flex: 1; min-width: 150px; }
+        
+        #timer-box { width: 65px; height: 65px; margin: 0 auto 15px; border: 4px solid #333; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: bold; }
+        .timer-green { color: #28a745; border-color: #28a745 !important; }
+        .timer-red { color: var(--red); border-color: var(--red) !important; }
+
+        .img-fixed { width: 100%; max-width: 450px; height: 250px; object-fit: cover; border-radius: 25px; border: 3px solid #f0f0f0; margin: 15px 0; }
+        
+        .footer-special { margin-top: 30px; font-size: 16px; font-weight: bold; color: #2c3e50; border-top: 2px dashed #ddd; padding-top: 15px; }
+        .author-name { color: #e67e22; }
+
+        .modal { display: none; position: fixed; z-index: 1000; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); }
+        .modal-content { background: white; width: 90%; max-width: 550px; margin: 8% auto; padding: 25px; border-radius: 25px; text-align: center; max-height: 85vh; overflow-y: auto; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div id="home" class="page active">
+    <img src="images/logo.png" class="logo-main">
+    <h1>Egypt Quiz Fun</h1>
+    <div class="points-display">نقاطي الكلية: <span id="mainPoints">0</span> 💰</div>
+    <br>
+    <button class="btn btn-full" style="background:var(--main);" onclick="showPage('learn')">هيا نتعلم</button>
+    <button class="btn btn-full" style="background:var(--orange);" onclick="startQuiz()">الألعاب التعليمية</button>
+    <div class="footer-special">فكرة وتنفيذ الموقع: <span class="author-name">أحمد فرج</span></div>
+</div>
+
+<div id="learn" class="page">
+    <h2>استكشف حضارتنا 🏺</h2>
+    <div class="options-container">
+        <button class="btn opt-btn" onclick="showSubMenu('history')">التاريخ المصري</button>
+        <button class="btn opt-btn" onclick="showSubMenu('chars')">الشخصيات التاريخية</button>
+    </div>
+    <div id="subMenuArea" style="display:none; margin-top:20px; border-top:1px solid #eee; padding-top:20px;">
+        <h3 id="subMenuTitle"></h3>
+        <div id="topicsGrid" class="options-container"></div>
+    </div>
+    <button class="btn" style="background:var(--dark); width:50%;" onclick="showPage('home')">العودة للرئيسية</button>
+    <div class="footer-special">فكرة وتنفيذ الموقع: <span class="author-name">أحمد فرج</span></div>
+</div>
+
+<div id="topicDetailModal" class="modal">
+    <div class="modal-content">
+        <h2 id="detailTitle"></h2>
+        <img id="detailImg" class="img-fixed">
+        <p id="detailDesc" style="text-align:right; line-height:1.8; font-size:17px; color:#444; padding:10px;"></p>
+        <button class="btn" style="background:var(--main); width:100%;" onclick="closeTopic()">إغلاق</button>
+    </div>
+</div>
+
+<div id="quiz" class="page">
+    <div id="timer-box" class="timer-green">10</div>
+    <p style="font-weight:bold;">السؤال <span id="qNum">0</span> | النقاط: <span id="sessionPoints">0</span></p>
+    <img id="qImg" class="img-fixed" src="">
+    <h3 id="qText"></h3>
+    <div class="options-container" id="optionsArea">
+        <button class="btn opt-btn" id="btn0"></button>
+        <button class="btn opt-btn" id="btn1"></button>
+        <button class="btn opt-btn" id="btn2"></button>
+    </div>
+    <div class="options-container">
+        <button class="btn" style="background:var(--orange); flex:1;" id="addTimeTrigger">إضافة وقت (+10ث)</button>
+        <button class="btn" style="background:var(--dark); flex:1;" onclick="triggerExit()">الرئيسية</button>
+    </div>
+    <div class="footer-special">فكرة وتنفيذ الموقع: <span class="author-name">أحمد فرج</span></div>
+</div>
+
+<div id="resultPage" class="page">
+    <h2>🎉 التقييم النهائي 🎉</h2>
+    <h1 id="finalGrade" style="font-size: 50px; color: var(--orange);"></h1>
+    <div id="stars" style="font-size: 60px;"></div>
+    <p id="motivationalMsg" style="font-size: 20px; font-weight: bold; margin: 20px 0;"></p>
+    <button class="btn btn-full" style="background:var(--main);" onclick="startQuiz()">إعادة المحاولة 🔄</button>
+    <button class="btn btn-full" style="background:var(--dark);" onclick="showPage('home')">الرئيسية</button>
+    <div class="footer-special">فكرة وتنفيذ الموقع: <span class="author-name">أحمد فرج</span></div>
+</div>
+
+<div id="modalAlert" class="modal">
+    <div class="modal-content">
+        <h3 id="mTitle"></h3>
+        <p id="mText"></p>
+        <div id="mActions"></div>
+    </div>
+</div>
+
+<script type="module">
+    const baseQuestions = [
+        { title: "ما هو الغرض الأساسي من بناء الأهرامات؟", options: ["لتخزين الغلال", "لتكون مقابر للملوك", "للسكن"], rightAnswer: "لتكون مقابر للملوك", image: "images/pyramids.jpg" },
+        { title: "لماذا كان نهر النيل مهمًا للمصريين القدماء؟", options: ["للتجارة فقط", "لأنه وفر الماء والزراعة والحياة", "ليفصل بين المدن"], rightAnswer: "لأنه وفر الماء والزراعة والحياة", image: "images/nile.jpg" },
+        { title: "ماذا كان يُقام داخل المعابد المصرية القديمة؟", options: ["الاحتفالات الرياضية", "الطقوس الدينية وعبادة الآلهة", "التعليم فقط"], rightAnswer: "الطقوس الدينية وعبادة الآلهة", image: "images/temples.jpg" },
+        { title: "لماذا كان المصريون القدماء يحنطون الموتى؟", options: ["لحفظ الجسد للحياة بعد الموت", "لمنع الأمراض", "للطب"], rightAnswer: "لحفظ الجسد للحياة بعد الموت", image: "images/mummies.jpg" },
+        { title: "ما اسم الكتابة التي استخدمها المصريون القدماء؟", options: ["العربية", "الهيروغليفية", "اللاتينية"], rightAnswer: "الهيروغليفية", image: "images/writing.jpg" },
+        { title: "من هو الملك الذي بُني الهرم الأكبر في عهده؟", options: ["رمسيس الثاني", "خوفو", "توت عنخ آمون"], rightAnswer: "خوفو", image: "images/khufu.jpg" },
+        { title: "لماذا يُعد توت عنخ آمون من أشهر الفراعنة؟", options: ["بنى الأهرامات", "لاكتشاف مقبرته كاملة تقريبًا", "حكم أطول فترة"], rightAnswer: "لاكتشاف مقبرته كاملة تقريبًا", image: "images/tut.jpg" },
+        { title: "بماذا اشتهر الملك رمسيس الثاني؟", options: ["السلام فقط", "بالحروب وبناء المعابد الضخمة", "بالزراعة فقط"], rightAnswer: "بالحروب وبناء المعابد الضخمة", image: "images/ramses.jpg" },
+        { title: "من هي كليوباترا؟", options: ["ملكة مصر الأخيرة من البطالمة", "زوجة رمسيس", "أميرة غير حاكمة"], rightAnswer: "ملكة مصر الأخيرة من البطالمة", image: "images/cleopatra.jpg" },
+        { title: "ما أهم إنجاز للملك أحمس الأول؟", options: ["بناء الكرنك", "طرد الهكسوس وتحرير مصر", "كتابة الهيروغليفية"], rightAnswer: "طرد الهكسوس وتحرير مصر", image: "images/ahmose.jpg" }
+    ];
+
+    const learnData = {
+        history: [
+            { title: "بناء الأهرامات", img: "images/pyramids.jpg", desc: "بنيت الأهرامات في عهد الأسرة القديمة لتكون مقابر حصينة للملوك. الهرم الأكبر (خوفو) هو أحد عجائب الدنيا السبع، وقد استغرق بناؤه سنوات طويلة باستخدام ملايين الأحجار الضخمة لضمان حماية جسد الملك وممتلكاته في العالم الآخر." },
+            { title: "فن التحنيط", img: "images/mummies.jpg", desc: "اعتقد المصريون القدماء بالبعث، لذا ابتكروا سر التحنيط لحفظ الجسد. كانت العملية تستغرق 70 يوماً، وتتضمن استخدام ملح النطرون واللفائف الكتانية، وهي عملية معقدة جداً أثبتت براعة المصريين في الطب والكيمياء." },
+            { title: "الكتابة الهيروغليفية", img: "images/writing.jpg", desc: "استخدم المصريون الرموز المستوحاة من الطبيعة (طيور، نباتات) لتدوين تاريخهم على ورق البردي وجدران المعابد. تم فك رموزها بواسطة العالم 'شامبليون' عبر حجر رشيد، مما فتح لنا باب فهم أسرار هذه الحضارة العظيمة." }
+        ],
+        chars: [
+            { title: "الملك أحمس الأول", img: "images/ahmose.jpg", desc: "يعتبر بطل التحرير، حيث نجح في هزيمة الهكسوس وطردهم نهائياً من مصر بعد احتلال دام سنوات. أسس الدولة الحديثة وقام بإصلاحات عسكرية شاملة جعلت مصر قوة عظمى في ذلك الوقت." },
+            { title: "الملك رمسيس الثاني", img: "images/ramses.jpg", desc: "أقوى ملوك الدولة الحديثة، اشتهر بمعاركه العسكرية مثل 'قادش' وبناء معابد ضخمة مثل 'أبو سمبل'. وقع أول معاهدة سلام في التاريخ، وبقي حكمه رمزاً للازدهار والقوة المعمارية." },
+            { title: "كليوباترا السابعة", img: "images/cleopatra.jpg", desc: "آخر ملكة حكمت مصر من الأسرة البطلمية. كانت تتمتع بذكاء سياسي خارق وتجيد عدة لغات. حاولت الحفاظ على استقلال مصر في مواجهة الامبراطورية الرومانية، وتنتهي بوفاتها حقبة مصر القديمة وبداية العصر الروماني." }
+        ]
+    };
+
+    let curIdx = 0; let timer; let timeLeft = 10; let score = 0;
+    let totalScore = parseInt(localStorage.getItem('totalScore')) || 0;
+    document.getElementById('mainPoints').innerText = totalScore;
+
+    window.showPage = (id) => {
+        clearInterval(timer);
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(id === 'home') closeM();
+    };
+
+    window.startQuiz = () => { curIdx = 0; score = 0; showPage('quiz'); showQ(); };
+
+    function showQ() {
+        if(curIdx >= baseQuestions.length) { finishGame(); return; }
+        const q = baseQuestions[curIdx];
+        document.getElementById('qText').innerText = q.title;
+        document.getElementById('qImg').src = q.image;
+        document.getElementById('qNum').innerText = (curIdx + 1);
+        document.getElementById('sessionPoints').innerText = score;
+        for(let i=0; i<3; i++){
+            const b = document.getElementById(`btn${i}`);
+            b.innerText = q.options[i]; b.style.background = "var(--main)";
+            b.onclick = () => {
+                clearInterval(timer);
+                if(q.options[i] === q.rightAnswer) { score += 10; b.style.background = "#28a745"; }
+                else b.style.background = "var(--red)";
+                setTimeout(() => { curIdx++; showQ(); }, 150);
+            };
+        }
+        startT();
+    }
+
+    function startT() {
+        timeLeft = 10; const b = document.getElementById('timer-box');
+        b.className = "timer-green"; b.innerText = timeLeft;
+        clearInterval(timer);
+        timer = setInterval(() => {
+            timeLeft--; b.innerText = timeLeft;
+            if(timeLeft <= 3) b.className = "timer-red";
+            if(timeLeft <= 0) { clearInterval(timer); curIdx++; showQ(); }
+        }, 1000);
+    }
+
+    window.triggerExit = () => {
+        const modal = document.getElementById('modalAlert');
+        document.getElementById('mTitle').innerText = "⚠️ تحذير انسحاب";
+        document.getElementById('mText').innerText = "في حالة العودة للرئيسية، لن يتم إضافة أي نقاط من هذه الجولة.";
+        document.getElementById('mActions').innerHTML = `
+            <button class="btn" style="background:var(--red)" onclick="showPage('home')">انسحاب</button>
+            <button class="btn" style="background:var(--main)" onclick="closeM()">إلغاء</button>`;
+        modal.style.display = "block";
+    };
+
+    document.getElementById('addTimeTrigger').onclick = () => {
+        const modal = document.getElementById('modalAlert');
+        document.getElementById('mTitle').innerText = "⏰ إضافة وقت";
+        let content = totalScore >= 50 ? `سيتم خصم 50 نقطة لإضافة 10 ثوانٍ.\nنقاطك: ${totalScore}` : `لا يوجد نقاط كافية.\nنقاطك: ${totalScore}`;
+        document.getElementById('mText').innerText = content;
+        document.getElementById('mActions').innerHTML = totalScore >= 50 ? 
+            `<button class="btn" style="background:var(--orange)" onclick="confirmTime()">إضافة وقت</button><button class="btn" style="background:var(--dark)" onclick="closeM()">إلغاء</button>` :
+            `<button class="btn" style="background:var(--dark)" onclick="closeM()">إلغاء</button>`;
+        modal.style.display = "block";
+    };
+
+    window.confirmTime = () => { totalScore -= 50; timeLeft += 10; localStorage.setItem('totalScore', totalScore); document.getElementById('mainPoints').innerText = totalScore; closeM(); };
+    window.closeM = () => document.getElementById('modalAlert').style.display = "none";
+
+    window.showSubMenu = (type) => {
+        const area = document.getElementById('subMenuArea'); const grid = document.getElementById('topicsGrid');
+        grid.innerHTML = ""; area.style.display = "block";
+        document.getElementById('subMenuTitle').innerText = type === 'history' ? "عجائب التاريخ" : "عظماء مصر";
+        learnData[type].forEach(item => {
+            const b = document.createElement('button'); b.className = "btn opt-btn"; b.innerText = item.title;
+            b.onclick = () => { document.getElementById('detailTitle').innerText = item.title; document.getElementById('detailImg').src = item.img; document.getElementById('detailDesc').innerText = item.desc; document.getElementById('topicDetailModal').style.display = "block"; };
+            grid.appendChild(b);
+        });
+    };
+    window.closeTopic = () => document.getElementById('topicDetailModal').style.display = "none";
+
+    function finishGame() {
+        showPage('resultPage'); const final = (score / 100) * 10;
+        document.getElementById('finalGrade').innerText = `${final} / 10`;
+        let msg = final >= 8 ? "بطل حقيقي! أنت خبير في تاريخ مصر 👑" : final >= 5 ? "جيد جداً، واصل القراءة لتصبح أفضل! 👍" : "محاولة جيدة، اقرأ أكثر وحاول ثانية! 🌱";
+        document.getElementById('motivationalMsg').innerText = msg;
+        totalScore += score; localStorage.setItem('totalScore', totalScore); document.getElementById('mainPoints').innerText = totalScore;
+    }
+</script>
+</body>
+</html>

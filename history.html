@@ -1,0 +1,21 @@
+<div id="buttons-area"></div> <div id="details-area" style="margin-top:20px; border: 2px solid #d4af37; padding:15px; display:none;"></div>
+
+<script type="module">
+    // ... إعدادات الفايربيس ...
+    onValue(ref(db, 'learning/history'), (snap) => {
+        const data = snap.val();
+        const area = document.getElementById("buttons-area");
+        area.innerHTML = "";
+        for(let key in data) {
+            let item = data[key];
+            let btn = document.createElement("button");
+            btn.innerText = item.title;
+            btn.onclick = () => {
+                const det = document.getElementById("details-area");
+                det.style.display = "block";
+                det.innerHTML = `<img src="${item.image}" width="100%"> <h2>${item.title}</h2> <p>${item.desc}</p>`;
+            };
+            area.appendChild(btn);
+        }
+    });
+</script>

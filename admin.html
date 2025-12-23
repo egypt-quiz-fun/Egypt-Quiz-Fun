@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Control - Egypt Quiz Fun</title>
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --main: #2a9d8f; --orange: #f4a261; --bg: #fdf5e6; --dark: #2c3e50; --red: #e63946; }
+        * { box-sizing: border-box; transition: 0.3s; }
+        body { background: var(--bg); font-family: 'Segoe UI', sans-serif; margin: 0; display: flex; }
+
+        /* Sidebar */
+        .sidebar { width: 280px; background: var(--dark); height: 100vh; position: fixed; color: white; padding: 25px; display: flex; flex-direction: column; }
+        .sidebar-logo { text-align: center; margin-bottom: 30px; }
+        .sidebar-logo img { width: 60px; border-radius: 10px; }
+        
+        .nav-link { display: flex; align-items: center; gap: 12px; color: #eee; text-decoration: none; padding: 15px; border-radius: 12px; margin-bottom: 10px; cursor: pointer; border: none; background: none; width: 100%; font-size: 16px; text-align: right; }
+        .nav-link:hover, .nav-link.active { background: var(--main); color: white; }
+        .nav-special { background: rgba(255,255,255,0.1); border: 1px dashed var(--orange); margin-top: 10px; }
+
+        /* Main Content */
+        .main { margin-right: 280px; width: calc(100% - 280px); padding: 40px; }
+
+        /* العدادات */
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 20px; border-radius: 20px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.05); border-bottom: 4px solid var(--main); }
+        .stat-card div { font-size: 28px; font-weight: 800; color: var(--dark); }
+
+        .admin-card { background: white; border-radius: 25px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); margin-bottom: 30px; }
+        input, textarea, select { width: 100%; padding: 12px; border: 2px solid #eee; border-radius: 12px; margin-bottom: 15px; }
+        .btn-add { background: var(--main); color: white; border: none; padding: 15px; border-radius: 12px; font-weight: bold; cursor: pointer; width: 100%; font-size: 16px; }
+
+        /* Preview Cards With Delete */
+        .preview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
+        .preview-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.1); border: 2px solid #eee; position: relative; }
+        .preview-card img { width: 100%; height: 160px; object-fit: cover; }
+        .preview-card .info { padding: 15px; text-align: center; }
+        
+        /* زر الحذف في المعاينة */
+        .delete-overlay-btn { position: absolute; top: 10px; left: 10px; background: var(--red); color: white; border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10; }
+        .delete-overlay-btn:hover { transform: scale(1.1); }
+
+        .timer-overlay { position: absolute; inset: 0; background: rgba(255,255,255,0.9); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 20; text-align: center; padding: 20px; }
+        
+        .progress-bar { position: absolute; bottom: 0; right: 0; height: 5px; background: var(--red); width: 0%; transition: linear; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-logo"><img src="images/logo.png"><h3>✅Admin</h3></div>
+    <button class="nav-link active" onclick="showSec('q')"><i class="fas fa-plus-circle"></i> إضافة أسئلة</button>
+    <button class="nav-link" onclick="showSec('l')"><i class="fas fa-graduation-cap"></i> إضافة محتوى</button>
+    <hr style="width: 100%; opacity: 0.1; margin: 10px 0;">
+    <button class="nav-link nav-special" onclick="showSec('preview')"><i class="fas fa-eye"></i> رؤية الإضافات وحذفها</button>
+    <button class="nav-link" onclick="window.location.href='index.html'"><i class="fas fa-home"></i> الذهاب للموقع</button>
+</div>
+
+<div class="main">
+    <div class="stats-grid">
+        <div class="stat-card"><h3>الأسئلة</h3><div id="count-q">0</div></div>
+        <div class="stat-card"><h3>المواضيع</h3><div id="count-h">0</div></div>
+        <div class="stat-card"><h3>الشخصيات</h3><div id="count-c">0</div></div>
+    </div>
+
+    <div id="sec-q" class="admin-card">
+        <h2>إضافة سؤال</h2>
+        <input type="text" id="qTitle" placeholder="السؤال">
+        <input type="text" id="qO1" placeholder="الصح">
+        <input type="text" id="qO2" placeholder="خطأ 1">
+        <input type="text" id="qO3" placeholder="خطأ 2">
+        <input type="text" id="qImg" placeholder="رابط الصورة">
+        <button class="btn-add" onclick="saveData('questions')">نشر السؤال</button>
+    </div>
+
+    <div id="sec-l" class="admin-card" style="display:none">
+        <h2>إضافة محتوى</h2>
+        <select id="lCat"><option value="history">تاريخ</option><option value="chars">شخصيات</option></select>
+        <input type="text" id="lTitle" placeholder="العنوان">
+        <textarea id="lDesc" rows="3" placeholder="الوصف"></textarea>
+        <input type="text" id="lImg" placeholder="رابط الصورة">
+        <button class="btn-add" onclick="saveData('content')">نشر المحتوى</button>
+    </div>
+
+    <div id="sec-preview" style="display:none">
+        <h2 style="margin-bottom: 20px; color: var(--dark)">إدارة الإضافات (معاينة وحذف)</h2>
+        <div id="preview-grid" class="preview-grid"></div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const db = getDatabase(initializeApp({ databaseURL: "https://egypt-quiz-fun-default-rtdb.firebaseio.com/" }));
+    let timers = {};
+
+    window.showSec = (s) => {
+        document.getElementById('sec-q').style.display = s === 'q' ? 'block' : 'none';
+        document.getElementById('sec-l').style.display = s === 'l' ? 'block' : 'none';
+        document.getElementById('sec-preview').style.display = s === 'preview' ? 'block' : 'none';
+        document.querySelectorAll('.nav-link').forEach(b => b.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+    };
+
+    window.saveData = (type) => {
+        const path = type === 'questions' ? 'addedQuestions' : 'addedContent';
+        const data = type === 'questions' ? {
+            title: document.getElementById('qTitle').value,
+            options: [document.getElementById('qO1').value, document.getElementById('qO2').value, document.getElementById('qO3').value],
+            rightAnswer: document.getElementById('qO1').value,
+            image: document.getElementById('qImg').value
+        } : {
+            category: document.getElementById('lCat').value,
+            title: document.getElementById('lTitle').value,
+            desc: document.getElementById('lDesc').value,
+            image: document.getElementById('lImg').value
+        };
+        if(!data.title) return alert("أدخل بيانات!");
+        push(ref(db, path), data).then(() => alert("تم الحفظ!"));
+    };
+
+    // تحديث العدادات والمعاينة
+    onValue(ref(db, '/'), (snap) => {
+        const data = snap.val() || {};
+        const qs = data.addedQuestions || {};
+        const content = data.addedContent || {};
+        
+        document.getElementById('count-q').innerText = Object.keys(qs).length;
+        let h=0, c=0;
+        Object.values(content).forEach(i => i.category === 'history' ? h++ : c++);
+        document.getElementById('count-h').innerText = h;
+        document.getElementById('count-c').innerText = c;
+
+        // بناء شبكة المعاينة والحذف
+        const grid = document.getElementById('preview-grid');
+        grid.innerHTML = "";
+
+        // دمج كل الإضافات للعرض
+        Object.entries(qs).forEach(([id, item]) => renderPreviewCard(grid, id, item, 'addedQuestions', 'سؤال'));
+        Object.entries(content).forEach(([id, item]) => renderPreviewCard(grid, id, item, 'addedContent', item.category === 'history' ? 'تاريخ' : 'شخصية'));
+    });
+
+    function renderPreviewCard(grid, id, item, path, typeName) {
+        grid.innerHTML += `
+            <div class="preview-card" id="card-${id}">
+                <button class="delete-overlay-btn" onclick="startGlobalDelete('${path}','${id}')"><i class="fas fa-trash"></i></button>
+                <div class="timer-overlay" id="overlay-${id}">
+                    <h3 style="color:var(--red)" id="clock-${id}">60s</h3>
+                    <button class="btn-add" style="background:var(--orange); padding:5px 10px;" onclick="location.reload()">تراجع</button>
+                </div>
+                <img src="${item.image}">
+                <div class="info">
+                    <span style="font-size:10px; background:#eee; padding:2px 8px; border-radius:10px;">${typeName}</span>
+                    <h4 style="margin:10px 0 0 0">${item.title}</h4>
+                </div>
+                <div class="progress-bar" id="prog-${id}"></div>
+            </div>`;
+    }
+
+    window.startGlobalDelete = (path, id) => {
+        if(!confirm("هل تريد حذف هذا العنصر؟")) return;
+        document.getElementById(`overlay-${id}`).style.display = 'flex';
+        let t = 60;
+        timers[id] = setInterval(() => {
+            t--;
+            document.getElementById(`clock-${id}`).innerText = t + "s";
+            document.getElementById(`prog-${id}`).style.width = ((60-t)/60*100) + "%";
+            if(t <= 0) { clearInterval(timers[id]); remove(ref(db, `${path}/${id}`)); }
+        }, 1000);
+    };
+</script>
+</body>
+</html>

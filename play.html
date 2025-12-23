@@ -1,0 +1,18 @@
+<style>
+    /* إضافة التنسيق الخاص بصورة السؤال وأزرار التحكم */
+    .quiz-img { width: 50px; margin-bottom: 20px; } /* كما في الصورة */
+    .btn-red { background-color: #e74c3c; color: white; border: none; padding: 15px; border-radius: 12px; width: 100%; cursor: pointer; }
+    .footer-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+</style>
+
+<div class="container">
+    <img src="images/logo.png" class="quiz-img"> <h2 id="question-text">ما وظيفة الأهرامات؟</h2>
+    
+    <div id="options-area" class="buttons-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+        </div>
+
+    <div class="footer-buttons">
+        <button class="btn-red" onclick="skipQuestion()">تخطي السؤال</button>
+        <button class="btn-dark" onclick="location.href='index.html'">الرئيسية</button>
+    </div>
+</div>
